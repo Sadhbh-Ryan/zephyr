@@ -58,6 +58,11 @@ static int tls_init(void)
 {
 	int rc;
 
+	rc = tls_credential_delete(APP_CA_CERT_TAG, TLS_CREDENTIAL_CA_CERTIFICATE);
+	if (rc < 0) {
+		LOG_WRN("No previous certificate to delete or error: %d", rc);
+}
+
 	rc = tls_credential_add(APP_CA_CERT_TAG, TLS_CREDENTIAL_CA_CERTIFICATE,
 				 ca_certificate, sizeof(ca_certificate));
 	if (rc < 0) {

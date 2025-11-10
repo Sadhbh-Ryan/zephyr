@@ -85,6 +85,9 @@ int main(void)
 
 	devices_ready();
 
+	// mbedtls_debug_set_threshold(4);
+
+	// uint8_t mac[6] = {0x00, 0x18, 0x80, 0x05, 0x25, 0x62};
 	iface = net_if_get_default();
 	if (iface == NULL) {
 		LOG_ERR("No network interface configured");

@@ -1,0 +1,52 @@
+/ {
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+        zephyr,sram = &{/memory@20020000}; /* override original */
+		zephyr,flash = &flash0;
+	};
+
+	memory@20020000 {
+		compatible = "mmio-sram";
+		reg = <0x20020000 DT_SIZE_K(768)>; /* Combine SRAM1–7 */
+		label = "SRAM_ALL";
+	};
+};
+
+/ {
+	chosen {
+		zephyr,sram = &{/memory@20020000};
+	};
+};
+
+/* Enable SPI1 (0x40047000) and attach ADIN1110/MDIO/PHY */
+&spi1 {
+    status = "okay";
+    /* TODO: replace with the actual pinctrl node(s) provided by the board */
+    pinctrl-names = "default";
+    /* pinctrl-0 = <&spi1_default>;    or a board-specific group */
+    /* If you use a discrete CS line via GPIO: */
+    /* cs-gpios = <&gpioX Y GPIO_ACTIVE_LOW>; */
+
+   ethernet@0 {
+        reg = <0>;
+        spi-max-frequency = <25000000>;
+        /* Adjust your INT/RESET GPIOs */
+        int-gpios   = <&gpio0 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        reset-gpios = <&gpio1 15 GPIO_ACTIVE_LOW>;
+        status = "okay";
+
+        mdio: mdio {
+            status = "okay";
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            ethernet-phy@1 {
+                reg = <0x1>;
+                status = "okay";
+                led0-en;
+                led1-en;
+            };
+        };
+    };
+};
